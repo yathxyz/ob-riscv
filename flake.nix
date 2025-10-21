@@ -65,6 +65,9 @@
           spikePkg = pkgs.spike.overrideAttrs (_: {
             doInstallCheck = false;
           });
+          riscvUnknownElfGcc = pkgs.writeShellScriptBin "riscv64-unknown-elf-gcc" ''
+            exec ${crossToolchain.gcc}/bin/riscv64-none-elf-gcc "$@"
+          '';
         in
         {
           default = pkgs.mkShell {
@@ -72,6 +75,7 @@
             packages = [
               crossToolchain.binutils
               crossToolchain.gcc
+              riscvUnknownElfGcc
               spikePkg
               riscvPk
               pkgs.dtc
@@ -79,7 +83,7 @@
 
             # Set any environment variables for your dev shell
             env = {
-              OB_RISCV_ASSEMBLER = "riscv64-none-elf-gcc";
+              OB_RISCV_ASSEMBLER = "riscv64-unknown-elf-gcc";
               OB_RISCV_SPIKE = "spike";
               OB_RISCV_PROXY_KERNEL = "${riscvPk}/bin/pk";
             };
