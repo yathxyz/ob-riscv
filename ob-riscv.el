@@ -49,6 +49,13 @@
   :type '(repeat string)
   :group 'org-babel-riscv)
 
+(defcustom org-babel-riscv-assembler-environment
+  '(("NIX_HARDENING_DISABLE" . "relro bindnow"))
+  "Environment variables applied when invoking the assembler.
+Each entry is a cons cell (NAME . VALUE); VALUE may be nil to unset NAME."
+  :type '(alist :key-type string :value-type (choice string (const nil)))
+  :group 'org-babel-riscv)
+
 (defcustom org-babel-riscv-ld-flags '()
   "Default linker flags passed alongside the assembler flags."
   :type '(repeat string)
@@ -155,7 +162,10 @@ PARAMS is the processed parameter set."
                    (append assembler-flags
                            ld-flags
                            (list "-o" output-file src-file)))))
-    (org-babel-eval command "")))
+    (let ((process-environment (copy-sequence process-environment)))
+      (dolist (env org-babel-riscv-assembler-environment)
+        (setenv (car env) (cdr env)))
+      (org-babel-eval command ""))))
 
 (defun org-babel-riscv--call-spike (elf-file params)
   "Execute ELF-FILE under spike using PARAMS."
